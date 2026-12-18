@@ -465,9 +465,9 @@ func _test_onboarding() -> void:
     var terminal: RegistrationTerminal = get_tree().get_first_node_in_group("onb_terminal")
     var creator: CharacterCreator = seq.creator
     var inspect: Node = game.get_node("UI/InspectPanel")
-    check(player.global_position.distance_to(Vector2(261, 300)) < 1.0, "jogador aparece perto da entrada")
+    check(player.global_position.distance_to(level.get_node("PlayerSpawn").global_position) < 1.0, "jogador aparece no PlayerSpawn da portaria interior")
     check(seq.state_name() == "pending" and not PlayerProfile.is_registered(), "começa com cadastro pendente")
-    var counter: Node2D = ent.get_node("Balcao")
+    var counter: Node2D = ent.get_node("MesaCadastro")
     check(doorman.global_position.y < counter.global_position.y and absf(doorman.global_position.x - counter.global_position.x) < 56.0, "porteiro está atrás do balcão")
     check(doorman.global_position.x < ent.get_node("Catraca1").global_position.x, "balcão à esquerda das catracas")
     check(terminal.global_position.x > ent.get_node("Catraca3").global_position.x + 100.0, "sala de cadastro à direita")
@@ -593,20 +593,28 @@ func _test_portaria_exterior() -> void:
     add_child(game)
     for i in 6: await get_tree().process_frame
     var level: Node = game.level
-    var ent: Node = level.get_node("Entities")
-    var npc: NPC = ent.get_node("Porteiro")
-    var entry: AreaEntrance = level.get_node("EntradaPortaria")
+    var entry: AreaTransition = level.get_node("EntradaPortaria")
     entry.scene_changes_enabled = false
-    check(npc.global_position.y > 95.0 and npc.global_position.y < 188.0, "porteiro aparece na calçada externa")
-    check(npc.global_position.x < entry.global_position.x, "porteiro fica antes da entrada (esquerda)")
+    var exit_pos: Vector2 = load("res://scenes/onboarding/registration_area.tscn").instantiate().get_node("SaidaPortaria").target_position
+    var zone := entry.get_node("CollisionShape2D") as CollisionShape2D
+    var zone_rect := Rect2(zone.global_position - (zone.shape as RectangleShape2D).size / 2.0, (zone.shape as RectangleShape2D).size)
     check(entry.target_level == "res://scenes/onboarding/registration_area.tscn", "entrada aponta para a área de cadastro")
-    check(entry.prompt == "Entrar" and entry is Interactable, "entrada é interativa com o prompt \"Entrar\"")
-    game.player.teleport(entry.global_position)
-    for i in 4: await get_tree().process_frame
-    check(game.player.focus == entry, "perto da abertura o foco vai para a entrada")
-    check(entry.last_request == "", "pisar na zona não entra sozinho")
-    entry.interact(game.player)
-    check(entry.last_request == entry.target_level and GameState.pending_level == entry.target_level, "entrar pela esquerda pede o saguão de cadastro")
+    check(not entry.is_in_group("interactable") and not (entry as Node).has_method("interact"), "entrada é automática (sem tecla E)")
+    check(not zone_rect.has_point(exit_pos) and absf(exit_pos.x - zone_rect.get_center().x) < zone_rect.size.x / 2.0 and exit_pos.y > zone_rect.end.y and exit_pos.y - zone_rect.end.y < 40.0, "saída da portaria interior chega logo à frente da porta, fora da zona")
+    game.player.teleport(exit_pos)
+    for i in 8: await get_tree().physics_frame
+    check(entry.last_request == "", "chegar da portaria interior não reentra sozinho")
+    game.player.teleport(Vector2(zone_rect.get_center().x, zone_rect.end.y + 30.0))
+    for i in 4: await get_tree().physics_frame
+    check(entry.last_request == "", "ainda longe da porta não entra")
+    game.player.teleport(zone_rect.get_center())
+    for i in 4: await get_tree().physics_frame
+    check(entry.last_request == entry.target_level and GameState.pending_level == entry.target_level, "chegar à porta entra automaticamente na portaria interior")
+    check(GameState.start_from_save == false, "entrada usa o PlayerSpawn da portaria interior")
+    var first := entry.last_request
+    game.player.teleport(zone_rect.get_center() + Vector2(2, 0))
+    for i in 4: await get_tree().physics_frame
+    check(entry.last_request == first and GameState.mode == GameState.Mode.CUTSCENE, "transição única, movimento travado durante o fade")
     GameState.pending_level = ""
     GameState.start_from_save = false
     game.queue_free()
