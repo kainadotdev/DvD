@@ -1,0 +1,122 @@
+[gd_scene format=3 uid="uid://8bdp14l4ahnv"]
+
+[ext_resource type="Texture2D" uid="uid://dft7ly7huy0dv" path="res://assets/maps/portaria_exterior.png" id="7_6c1cs"]
+[ext_resource type="Texture2D" uid="uid://dn0d50v8pwhxo" path="res://assets/maps/ceu.png" id="ceu_tex"]
+[ext_resource type="Script" uid="uid://co82gtstr2w8b" path="res://scripts/world/cloud_drift.gd" id="cloud_sc"]
+[ext_resource type="Script" uid="uid://b2tisgytrixa1" path="res://scripts/world/level_base.gd" id="lvl"]
+[ext_resource type="Texture2D" uid="uid://et6hnfg6uls6" path="res://assets/maps/nuvens.png" id="nuvens_tex"]
+[ext_resource type="Script" uid="uid://dtu6ka2267aa5" path="res://scripts/world/area_entrance.gd" id="trans"]
+
+[sub_resource type="RectangleShape2D" id="rs1"]
+size = Vector2(421, 112)
+
+[sub_resource type="RectangleShape2D" id="rs2"]
+size = Vector2(86, 112)
+
+[sub_resource type="RectangleShape2D" id="rs3"]
+size = Vector2(94, 112)
+
+[sub_resource type="RectangleShape2D" id="rs4"]
+size = Vector2(96, 112)
+
+[sub_resource type="RectangleShape2D" id="rs5"]
+size = Vector2(160, 112)
+
+[sub_resource type="RectangleShape2D" id="rs6"]
+size = Vector2(512, 112)
+
+[sub_resource type="RectangleShape2D" id="rs8"]
+size = Vector2(16, 360)
+
+[sub_resource type="RectangleShape2D" id="rs11"]
+size = Vector2(7, 6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qmg03"]
+size = Vector2(118.5, 90)
+
+[sub_resource type="RectangleShape2D" id="rs14"]
+size = Vector2(116, 26)
+
+[node name="PortariaExterior" type="Node2D" unique_id=821513106]
+script = ExtResource("lvl")
+level_id = "portaria_exterior"
+use_camera_limits = true
+camera_limits = Rect2i(0, 0, 1504, 360)
+
+[node name="Mapa" type="Sprite2D" parent="." unique_id=1491898650]
+z_index = -10
+texture = ExtResource("7_6c1cs")
+centered = false
+
+[node name="Colisoes" type="StaticBody2D" parent="." unique_id=426224047]
+
+[node name="MuroEsquerdo" type="CollisionShape2D" parent="Colisoes" unique_id=111797497]
+position = Vector2(210.5, 40)
+shape = SubResource("rs1")
+
+[node name="BlocoAzulEsq" type="CollisionShape2D" parent="Colisoes" unique_id=445209602]
+position = Vector2(583, 40)
+shape = SubResource("rs2")
+
+[node name="PortaEsq" type="CollisionShape2D" parent="Colisoes" unique_id=229869875]
+position = Vector2(673, 40)
+shape = SubResource("rs3")
+
+[node name="CatracaVisual" type="CollisionShape2D" parent="Colisoes" unique_id=709640084]
+position = Vector2(768, 40)
+shape = SubResource("rs4")
+
+[node name="BaiaDireita" type="CollisionShape2D" parent="Colisoes" unique_id=401215343]
+position = Vector2(896, 40)
+shape = SubResource("rs5")
+
+[node name="BlocoAzulDir" type="CollisionShape2D" parent="Colisoes" unique_id=722161367]
+position = Vector2(984, 40)
+shape = SubResource("rs2")
+
+[node name="MuroDireito" type="CollisionShape2D" parent="Colisoes" unique_id=109052659]
+position = Vector2(1248, 40)
+shape = SubResource("rs6")
+
+[node name="LimiteEsq" type="CollisionShape2D" parent="Colisoes" unique_id=1432917619]
+position = Vector2(-8, 180)
+shape = SubResource("rs8")
+
+[node name="LimiteDir" type="CollisionShape2D" parent="Colisoes" unique_id=1744948081]
+position = Vector2(1512, 180)
+shape = SubResource("rs8")
+
+[node name="ConeEsq" type="CollisionShape2D" parent="Colisoes" unique_id=1813231461]
+position = Vector2(594.5, 155)
+shape = SubResource("rs11")
+
+[node name="ConeDir" type="CollisionShape2D" parent="Colisoes" unique_id=981517457]
+position = Vector2(1010.5, 155)
+shape = SubResource("rs11")
+
+[node name="Portaria" type="CollisionShape2D" parent="Colisoes" unique_id=367932335]
+position = Vector2(480.75, 29)
+shape = SubResource("RectangleShape2D_qmg03")
+
+[node name="EntradaPortaria" type="Area2D" parent="." unique_id=1277524330]
+position = Vector2(672, 110)
+script = ExtResource("trans")
+target_level = "res://scenes/onboarding/registration_area.tscn"
+display_name = "Portaria"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EntradaPortaria" unique_id=453920717]
+position = Vector2(-192, -28)
+shape = SubResource("rs14")
+
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=575563393]
+position = Vector2(469, 152)
+
+[node name="Ceu" type="Sprite2D" parent="." unique_id=132478887]
+z_index = -20
+texture = ExtResource("ceu_tex")
+centered = false
+
+[node name="Nuvens" type="Node2D" parent="." unique_id=1423244393]
+z_index = -15
+script = ExtResource("cloud_sc")
+cloud_texture = ExtResource("nuvens_tex")
