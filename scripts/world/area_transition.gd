@@ -1,7 +1,7 @@
 class_name AreaTransition
 extends Area2D
 ## Passagem automática entre áreas (ao pisar na zona): usada na saída do saguão de cadastro -> calçada.
-## A entrada na portaria (calçada -> saguão) é interativa: ver AreaEntrance. Ambas usam travel().
+## A entrada na portaria (calçada -> saguão) também é automática, ao pisar no degrau da porta. AreaEntrance (interativa, tecla E) segue disponível para outros usos.
 ## Reaproveita o caminho do Game (pending_level + start_from_save + player_position): o estado
 ## (cadastro, inventário, relógio) vive nos autoloads e continua.
 

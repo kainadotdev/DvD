@@ -317,7 +317,7 @@ script = ExtResource("sc_flash")
 position = Vector2(126, 636)
 script = ExtResource("7")
 target_level = "res://scenes/levels/portaria_exterior.tscn"
-target_position = Vector2(672, 116)
+target_position = Vector2(475, 132)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SaidaPortaria" unique_id=37812248]
 shape = SubResource("w72x14")
